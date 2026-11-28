@@ -61,7 +61,7 @@ Extras - our ideas that we want to implement
 as for 28th of November:
     - animation of the diying pacman doesnt work
     - do lint before finall submission, but check it before every push
-    - no unit tests were done
+    - no unit tests were done ...
     - Robustness is not impelented everywhere(cover pygame.load with try block)
     - Ask Sophia about another Amazing package, why not to check that one
     - test build how it works with scores.json and config

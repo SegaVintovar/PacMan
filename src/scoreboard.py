@@ -10,29 +10,6 @@ from .button import Button
 from .module import Module
 
 
-# class Score(BaseModel):
-#     # model config is to make pydantic work with pygame object types
-#     model_config = ConfigDict(arbitrary_types_allowed=True)
-
-#     name: str = Field(min_length=3)
-#     score: int = Field(ge=0)
-#     font: pygame.font.Font
-#     image: pygame.Surface | None = None
-
-#     @model_validator(mode="after")
-#     def post_init(self) -> None:
-#         text = self.font.render(
-#             f"{self.name}: {self.score}", True, PINK)
-#         self.image = pygame.Surface(
-#             (WINDOW_SIZE[0] * 0.5, WINDOW_SIZE[1] * 0.1),
-#             pygame.SRCALPHA
-#         )
-#         self.image.blit(
-#             text,
-#             dest=(WINDOW_SIZE[0] * 0.1, WINDOW_SIZE[1] * 0.05)
-#             )
-#         print("post validation of the score is done")
-#         return self
 class ScoreBoard(Module):
     def __init__(self, bg: pygame.Surface, config: GameConfig) -> None:
         self.scores: list[dict[str, Any]] = []

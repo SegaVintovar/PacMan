@@ -12,11 +12,16 @@ class GameState():
         self.reload = False
         self.player_name: str = ""
         self.wasted = False
+        self.busted = False
+        self.lvl_completed = False
 
     def gs_update(self,
                   next_module: int,
                   extra: int = 0,
                   win: bool = False
+                #   busted: bool = False,
+                #   wasted: bool = False,
+                #   lvl_completed: bool = False
                   ) -> None:
         if next_module == 0:
             self.running = False
@@ -31,6 +36,9 @@ class GameState():
         self.win = win
         if extra:
             self.extra = extra
+        # self.wasted = wasted
+        # self.busted = busted
+        # self.lvl_completed = lvl_completed
 
     def quit(self) -> None:
         self.running = False

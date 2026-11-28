@@ -51,7 +51,6 @@ PINK = (255, 80, 180)
 CYAN = (0, 230, 255)
 WHITE = (235, 235, 235)
 BLACK = (0, 0, 0)
-SPEED
 
 FONT_PATH = ASSETS_DIR / "fonts" / "Bungee-Regular.ttf"
 
