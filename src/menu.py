@@ -19,7 +19,7 @@ class Menu(Module):
         size: tuple[int, int] = (
             int(WINDOW_SIZE[0] * 0.4), int(WINDOW_SIZE[1] * 0.05)
             )
-        start_position = (int(size[0] * 0.7), int(WINDOW_SIZE[1] * 0.4))
+        start_position = (int(WINDOW_SIZE[0] * 0.3), int(WINDOW_SIZE[1] * 0.4))
         step = int(WINDOW_SIZE[1] * 0.1)
         start = ("Start", 1)
         score_board = ("ScoreBoard", 3)

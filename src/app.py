@@ -16,14 +16,15 @@ from .spriteBank import SpriteBank, SpriteLoadingError
 from .win_loose import WinLoose
 from typing import Any
 from pathlib import Path
+from .scale import scalef_canvass_dest
 
 
 class App():
     """
     Handles final output, by knowing current state
     delegates input.
-    Two members Game and Menu.
-    also own main screen(WINDOW)
+    Members Game, Menu, Pause, WinLoose, Instructions.
+    also it owns main_screen(WINDOW)
 
     """
     def __init__(self, config: GameConfig) -> None:
@@ -31,31 +32,45 @@ class App():
         pygame.init()
         info = pygame.display.Info()
         width, height = (info.current_w, info.current_h)
-        scale_factor = height / WINDOW_SIZE[1]
-        new_size = (int(WINDOW_SIZE[0] * scale_factor),
-                    int(WINDOW_SIZE[1] * scale_factor))
-        self.dest = (((width - WINDOW_SIZE[0]) // 2), 0)
-        print(width, height)
+        # opened fullscreen window
         self.main_screen = pygame.display.set_mode(
             (width, height), pygame.FULLSCREEN)
+        # figuring out how to fit WINDOW_SIZE modules into the main screen
+        self.scale_factor, self.canvas_size, self.dest = scalef_canvass_dest(
+            (width, height))
+        # self.scale_factor = min(
+        #     height / WINDOW_SIZE[1], width / WINDOW_SIZE[0]
+        #     )
+        # self.canvas_size = (
+        #     int(WINDOW_SIZE[0] * self.scale_factor),
+        #     int(WINDOW_SIZE[1] * self.scale_factor)
+        #     )
+        # self.dest = (((width - self.canvas_size[0]) // 2),
+        #              0)
+        #  ((height - self.canvas_size[1] // 2)))
+
         self.spriteErrors: list[SpriteLoadingError | NameError] = []
+        # self.screen: pygame.Surface = pygame.Surface(WINDOW_SIZE, pygame.SRCALPHA).convert_alpha()
         self.screen: pygame.Surface = pygame.Surface(WINDOW_SIZE)
-        self.background = make_gradient((width, height))
-        self.menu_background = make_gradient((width, height), extra=True, palms=True)
+        # self.module_background = make_gradient(WINDOW_SIZE)
+        self.module_background = make_gradient(WINDOW_SIZE)
+        self.background = make_gradient((width, height), palms=True)
+        self.menu_background = make_gradient(
+            WINDOW_SIZE, extra=True)
         self._fill_sprite_bank()
         clock = pygame.time.Clock()
         self.clock: pygame.time.Clock = clock
         self.app_state = GameState(2, True)
         # then initializing all modules of the app
-        self.game: Game = Game(config=self.config)
+        self.game: Game = Game(self.config, self.canvas_size)  # or canvas or scale_factor, not sure yet
         self.menu: Menu = Menu(self.menu_background.copy())
-        self.scoreboard: ScoreBoard = ScoreBoard(self.background.copy(),
-                                                 config)
+        self.scoreboard: ScoreBoard = ScoreBoard(
+            self.module_background.copy(), config)
         self.intructions: Instructions = Instructions(
-            self.background.copy(),
+            self.module_background.copy(),
             config=config)
-        self.pause = Pause(self.background.copy())
-        self.win_loose = WinLoose(self.background.copy(), config)
+        self.pause = Pause(self.module_background.copy())
+        self.win_loose = WinLoose(self.module_background.copy(), config)
         self.dict_modules: dict[int, Any[Module]] = {
             1: self.game,
             2: self.menu,
@@ -85,7 +100,7 @@ class App():
             if e.type == pygame.KEYDOWN and e.key == pygame.K_f:
                 pygame.display.toggle_fullscreen()
         if gs.reload:
-            self.game = Game(config=self.config)
+            self.game = Game(self.config, self.canvas_size)
             self.dict_modules[1] = self.game
             self.app_state = GameState(2, True)
             print("Game reloaded")
@@ -93,8 +108,12 @@ class App():
         next_module = gs.next_module
         if next_module == 0:
             return False
-        self.main_screen.blit(self.background, (0, 0))
-        self.main_screen.blit(self.screen, self.dest)
+        # self.main_screen.fill("black")
+        self.main_screen.blit(self.background.copy(), (0, 0))
+        # dest = self.dest if gs.next_module == 1 else (
+        #     self.dest[0], self.dest[1])
+        self.main_screen.blit(
+            pygame.transform.scale(self.screen, self.canvas_size), self.dest)
         self.state = self.dict_modules[next_module]
         return True
 
@@ -152,7 +171,8 @@ class App():
                     fruit: str = "".join(os.path.splitext(comp[-1])[0])
                     SpriteBank.store(comp[0], fruit, _surf)
                 else:
-                    raise NameError(f"Wrong sprite name '{" ".join(comp)}'")
+                    txt = " ".join(comp)
+                    raise NameError(f"Wrong sprite name {txt}")
             except NameError as err:
                 print("Something went wrong with loading the sprites: ", err)
             except SpriteLoadingError as err:

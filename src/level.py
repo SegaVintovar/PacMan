@@ -21,7 +21,7 @@ class Level():
         self.config = config
         self.name = name
         self.seed = seed
-        self.coward_timer: Timer =  Timer(GHOST_COWARD_TIME)
+        self.coward_timer: Timer = Timer(GHOST_COWARD_TIME)
         self.map: Map = Map(self.config, self.seed)
         self.creatures: list[Ghost] = []
         self.gums: list[Gum] = []

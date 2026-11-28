@@ -62,7 +62,3 @@ class Cell():
             walls.append(pygame.Rect((0, 0), (4, TILE)))
         for w in walls:
             pygame.draw.rect(self.surface, WALL_COLOR, w)
-
-    # def creature_destination(self) -> tuple[int, int]:
-    #     x, y = self.position
-    #     return (x + TILE // 2, y + TILE // 2)

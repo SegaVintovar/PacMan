@@ -16,7 +16,7 @@ class Header():
         self.width = config.width
         self.screen_size = size
         self.image: pygame.Surface = pygame.Surface(
-            (self.screen_size[0], HEADER_HEIGHT))
+            (WINDOW_SIZE[0], HEADER_HEIGHT))
         self.font: pygame.font.Font = pygame.font.Font(
             FONT_PATH, FONT_SIZE)
 
@@ -31,13 +31,13 @@ class Header():
             self.font.render(
                 "Packy by vsudak and brogaar", True, (255, 0, 0)
             ),
-            dest=(int((self.screen_size[0] / 2) - FONT_SIZE * 7), 30)
+            dest=(int((WINDOW_SIZE[0] / 2) - FONT_SIZE * 7), 30)
         )
         self.image.blit(
             self.font.render(
                 f"Level: {current_level}", True, (0, 255, 0)
             ),
-            dest=(int((self.screen_size[0]) - FONT_SIZE * 6), 30)
+            dest=(int((WINDOW_SIZE[0]) - FONT_SIZE * 6), 30)
         )
 
     def show_me(self,
@@ -55,7 +55,7 @@ class Footer():
         self.width: int = config.width
         self.screen_size = size
         self.image: pygame.Surface = pygame.Surface(
-            (self.screen_size[0], HEADER_HEIGHT))
+            (WINDOW_SIZE[0], HEADER_HEIGHT))
         self.font: pygame.font.Font = pygame.font.Font(
             FONT_PATH, FONT_SIZE)
 
@@ -75,7 +75,7 @@ class Footer():
                 f"Time left: {time}",
                 True, (255, 0, 0)
                 ),
-            dest=(int(self.screen_size[0]) - 300, 30)
+            dest=(int(WINDOW_SIZE[0]) - 300, 30)
         )
         if invincible:
             self.image.blit(
@@ -83,41 +83,40 @@ class Footer():
                     "Invincible",
                     True, CYAN
                 ),
-                dest=((self.screen_size[0]//2 - FONT_SIZE * 5), 30)
+                dest=((WINDOW_SIZE[0]//2 - FONT_SIZE * 5), 30)
             )
 
     def show_me(self,
                 screen: pygame.Surface, time: int, pacman: Pacman) -> None:
         self.image.fill("black")
         self._current_lives_n_timer(time, pacman.lives, pacman.invincible)
-        screen.blit(self.image, (0, (self.screen_size[1] + HEADER_HEIGHT)))
+        screen.blit(self.image, (0, (WINDOW_SIZE[1] - HEADER_HEIGHT)))
 
 
 class Game(Module):
-    def __init__(self, config: GameConfig) -> None:
+    def __init__(
+            self, config: GameConfig, canvas_size: tuple[int, int]
+            ) -> None:
         self.config = config
         self.levels: list[Level] = []
         self.current_lvl_id: int = 0
         self._prepare_levels()
         self.current_lvl: Level = self.levels[self.current_lvl_id]
         self.pacman: Pacman = Pacman(self.current_lvl.map, config)
-        info = pygame.display.Info()
-        width, height = (info.current_w, info.current_h)
-        scale_factor = height / WINDOW_SIZE[1]
-        self.scale_to = (
-            int(WINDOW_SIZE[0] * scale_factor),
-            int((WINDOW_SIZE[1] - HEADER_HEIGHT * 2) * scale_factor))
-        header = Header(self.config, self.scale_to)
+        self.canvas_size = canvas_size
+        header = Header(self.config, self.canvas_size)
         self.header: Header = header
-        footer = Footer(self.config, self.scale_to)
+        footer = Footer(self.config, self.canvas_size)
         self.footer: Footer = footer
         # needed???
         # self.done = False
         self.paused: bool = False
         self.wasted: bool = False
-        # try
-        original = pygame.image.load(
-            ASSETS_DIR / "WASTED_hires.png")
+        try:
+            original = pygame.image.load(
+                ASSETS_DIR / "WASTED_hires.png")
+        except (PermissionError, FileNotFoundError) as e:
+            raise e
         orig_w, orig_h = original.get_size()
         new_w = int(WINDOW_SIZE[0] * 0.85)
         new_h = int(orig_h * new_w / orig_w)
@@ -127,9 +126,11 @@ class Game(Module):
             (WINDOW_SIZE[0] - new_w) // 2,
             (WINDOW_SIZE[1] - new_h) // 2,
             )
-        # try
-        original = pygame.image.load(
-            ASSETS_DIR / "mission_passed.png")
+        try:
+            original = pygame.image.load(
+                ASSETS_DIR / "mission_passed.png")
+        except (PermissionError, FileNotFoundError) as e:
+            raise e
         orig_w, orig_h = original.get_size()
         new_w = int(WINDOW_SIZE[0] * 0.85)
         new_h = int(orig_h * new_w / orig_w)
@@ -139,13 +140,6 @@ class Game(Module):
             (WINDOW_SIZE[0] - new_w) // 2,
             (WINDOW_SIZE[1] - new_h) // 2,
             )
-        # info = pygame.display.Info()
-        # width, height = (info.current_w, info.current_h)
-        # scale_factor = height / WINDOW_SIZE[1] * 0.8
-        # self.scale_to = (
-        #     int(WINDOW_SIZE[0] * scale_factor),
-        #     int((WINDOW_SIZE[1] - HEADER_HEIGHT * 2) * scale_factor))
-        # print(self.scale_to)
 
     def process(self,
                 events: list[pygame.event.Event],
@@ -160,8 +154,6 @@ class Game(Module):
             for ghost in self.current_lvl.creatures:
                 ghost.pussy_timer.resume()
             self.paused = False
-
-        # check if the pacman is still alive
 
         for event in events:
             if event.type == pygame.KEYDOWN:  # or event.type == pygame.KEYUP
@@ -192,7 +184,8 @@ class Game(Module):
                     self.paused = True
                     game_state.gs_update(5, self.pacman.points)
                     return game_state
-
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                print(event.pos)
             if event.type == pygame.QUIT:
                 game_state.quit()
                 return game_state
@@ -225,9 +218,12 @@ class Game(Module):
         return game_state
 
     def _display(self,
-                 map_image: pygame.Surface, screen: pygame.Surface) -> None:
+                 map_image: pygame.Surface, screen: pygame.Surface
+                 ) -> None:
         scaled_map = pygame.transform.scale(
-            map_image, self.scale_to)
+            map_image,
+            (WINDOW_SIZE[0], WINDOW_SIZE[1] - HEADER_HEIGHT * 2)
+            )
         self.header.show_me(screen, (self.current_lvl_id + 1),
                             self.pacman.points)
         time = (self.config.level_max_time -

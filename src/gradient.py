@@ -1,5 +1,5 @@
 import pygame
-from .constants import WINDOW_SIZE, HEADER_HEIGHT
+# from .constants import WINDOW_SIZE, HEADER_HEIGHT
 from .paths import ASSETS_DIR
 
 
@@ -16,16 +16,18 @@ def _lerp_color(a: tuple[int, int, int], b: tuple[int, int, int],
 def _add_palms(surface: pygame.Surface, size: tuple[int, int]) -> None:
     palms = []
     palm_left = (ASSETS_DIR / "palms" / "palm1.png",
-                 (-30, size[1] * 0.3))
+                 (-30, size[1] * 0.7))
     palm_mid = (ASSETS_DIR / "palms" / "palm2.png",
-                (size[0] * 0.65, size[1] * 0.35))
+                (size[0] * 0.9, size[1] * 0.75))
     palm_right = (ASSETS_DIR / "palms" / "palm3.png",
-                  (size[0] * 0.65, size[1] * 0.35))
+                  (size[0] * 0.9, size[1] * 0.8))
     palms = [palm_left, palm_mid, palm_right]
-    # try:
-    for p in palms:
-        surface.blit(pygame.image.load(p[0]),
-                     dest=(p[1]))
+    try:
+        for p in palms:
+            surface.blit(pygame.image.load(p[0]),
+                         dest=(p[1]))
+    except (FileNotFoundError, PermissionError) as e:
+        raise e
 
 
 def make_gradient(
