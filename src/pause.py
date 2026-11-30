@@ -22,7 +22,7 @@ class Pause(Module):
         self.buttons: list[Button] = []
         self._create_buttons()
         self.dest = dest
-        self.scale_factore = scale_factor
+        self.scale_factor = scale_factor
 
     def process(self,
                 events: list[pygame.event.Event],

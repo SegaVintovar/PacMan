@@ -8,7 +8,7 @@ from pathlib import Path
 class GameConfig(BaseModel):
     highscore_filename: Path = Field(default=PROJECT_DIR / "scores.json")
     level: list[str] = Field(
-        min_length=1,
+        min_length=10,
         default=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
         )
     lives: int = Field(gt=0, default=3)
