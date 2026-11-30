@@ -18,7 +18,7 @@ class GameConfig(BaseModel):
     points_per_ghost: int = Field(ge=0, default=200)
     width: int = Field(gt=5, le=42, default=15)
     height: int = Field(gt=5, le=42, default=15)
-    seed: int = Field(ge=0, default=42)
+    seed: int = Field(gt=0, default=42)
     level_max_time: int = Field(
         gt=0,
         description="Max time per level, in seconds",

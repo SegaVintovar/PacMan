@@ -1,6 +1,7 @@
 from .config import GameConfig
 import pygame
-from .constants import WINDOW_SIZE, FONT_PATH, FONT_SIZE, CYAN
+from .constants import (
+    WINDOW_SIZE, FONT_PATH, FONT_SIZE, CYAN, GHOST_COWARD_TIME)
 from .game_state import GameState
 from .button import Button
 from .module import Module
@@ -22,64 +23,71 @@ class Instructions(Module):
         self._prep_rules()
 
     def _prep_rules(self) -> None:
+        cfg = self.config
+        sep = " <<----------->> "
         rules = [
-                " <<----------->> ",
-                "Goal",
-                "",
-                "Eat every pacgum in the maze to clear the level.",
-                "Clear all levels to win the game.",
-                " <<----------->> ",
-                "Controls:",
-                "",
-                "Move: Arrow keys or W / A / S / D",
-                "Pause: ESC | Q | ",
-                "Menus: Up / Down to navigate, Enter to select",
-                "Name entry: type your name, Enter to confirm, Backspace to\
-                      delete",
-                " <<----------->> ",
-                "Rules",
-                "",
-                "You move through corridors only. Walls block you.",
-                "You start each level in the middle of the maze.",
-                "If a ghost touches you, you lose a life and respawn in the\
-                      middle.",
-                "You lose the game when all lives are gone.",
-                "Each level has a time limit of 90 seconds. When time runs \
-                    out,",
-                "[the level restarts / the game ends].",
-                "Your score and remaining lives carry over between levels.",
-                " <<----------->> ",
-                "Items and scoring",
-                "",
-                f"Pacgum (small dot): +{self.config.points_per_pacgum}\
-                      points",
-                f"Super-pacgum (big dot in each corner):    \
-                      +{self.config.points_per_super_pacgum} points",
-                "and the ghosts become edible for a short time",
-                f"Edible ghost: +{self.config.points_per_ghost} points.",
-                "An eaten ghost returns to its corner",
-                "and respawns after a few seconds.",
-                "Your score never decreases.",
-                " <<----------->> ",
-                "Ghosts",
-                "",
-                "4 ghosts start in the 4 corners of the maze.",
-                "Normally they chase you.",
-                "While edible, they run away from you.",
-                " <<----------->> ",
-                "Highscores",
-                "After a win or a loss, enter your name (max 10 characters,\
-                      letters,",
-                "digits and spaces). The top 10 scores are shown in the main\
-                      menu.",
-                " <<----------->> ",
-                "Cheat mode (for reviewers)",
-                "Key bindings: '1' = extra life"
-            ]
+            sep,
+            "Goal",
+            "",
+            "Eat every pacgum in the maze to clear the level.",
+            f"Clear all {len(cfg.level)} levels to win the game.",
+            sep,
+            "Controls",
+            "",
+            "Move: W / A / S / D",
+            "Pause: Space, Q or Esc",
+            "Menus: W / S to move, Enter to select",
+            "This screen: W / S or mouse wheel to scroll, Enter to leave",
+            "Name entry: type, Enter to save, Backspace to erase,",
+            "Esc to skip saving",
+            sep,
+            "Rules",
+            "",
+            "You move through corridors only. Walls block you.",
+            "You start each level in the middle of the maze.",
+            f"You have {cfg.lives} lives.",
+            "A ghost touching you costs one life,",
+            "then you respawn in the middle.",
+            f"Each level has a time limit of {cfg.level_max_time} seconds.",
+            "When the time runs out, the game is over.",
+            "The timer stops while the game is paused.",
+            "Your score and remaining lives carry over between levels.",
+            sep,
+            "Items and scoring",
+            "",
+            f"Pacgum (small dot): +{cfg.points_per_pacgum} points",
+            "Super-pacgum (big dot in each corner):",
+            f"+{cfg.points_per_super_pacgum} points, and the ghosts become",
+            f"edible for {GHOST_COWARD_TIME} seconds (they blink at the end).",
+            f"Edible ghost: +{cfg.points_per_ghost} points.",
+            "Your score never decreases.",
+            sep,
+            "Ghosts",
+            "",
+            "4 ghosts start in the 4 corners of the maze.",
+            "Normally they chase you.",
+            "While edible, they run away from you.",
+            "An eaten ghost turns into eyes, runs back to its corner",
+            "and then starts chasing you again.",
+            sep,
+            "Highscores",
+            "",
+            "After a win or a loss, enter your name",
+            "(max 10 characters: letters, digits and spaces).",
+            "The top 10 scores are shown in the Scoreboard.",
+            "The pause menu has \"Save the score\" to save your",
+            "current score without finishing the game.",
+            sep,
+            "Cheat mode (for reviewers, works during the game)",
+            "",
+            "1: one extra life",
+            "2: invincibility on / off (ghosts wander around)",
+            "3: skip the current level",
+        ]
         start_pos = (WINDOW_SIZE[0] * 0.25, WINDOW_SIZE[1] * 0.05)
         step = (FONT_SIZE - 15) * 2
         self.image = pygame.Surface(
-            WINDOW_SIZE, pygame.SRCALPHA).convert_alpha()
+            (WINDOW_SIZE[0], (len(rules) + 2) * step), pygame.SRCALPHA).convert_alpha()
         for i, rule in enumerate(rules):
             position = (start_pos[0], start_pos[1] + i * step)
             self.image.blit(
@@ -103,16 +111,16 @@ class Instructions(Module):
                     return game_state
                 if event.key == pygame.K_w or \
                         event.key == pygame.K_UP:
-                    self.scroll_pos -= 10
+                    self.scroll_pos += 10
                 elif event.key == pygame.K_s or \
                         event.key == pygame.K_DOWN:
-                    self.scroll_pos += 10
+                    self.scroll_pos -= 10
             if event.type == pygame.MOUSEBUTTONDOWN:
                 x, y = pygame.mouse.get_pos()
                 if self.go_back.rect.collidepoint(x, y):
                     game_state.gs_update(2)
             if event.type == pygame.MOUSEWHEEL:
-                self.scroll_pos += event.y * -10
+                self.scroll_pos += event.y * 10
                 # if self.scroll_pos < 0:
                 #     self.scroll_pos = 0
             if event.type == pygame.QUIT:

@@ -22,13 +22,15 @@ make run
 or
 uv python pac-man.py config.json
 ### Building a package
-To create executable package run this command
-make install
-make build
+To create executable package for linux run these commands
+- make install
+- make build
 
 ## Resources
 
 <!-- Classic references (documentation, articles, tutorials). -->
+pygame.org
+pydantic.org
 
 <!-- How AI was used: for which tasks and which parts of the project. -->
 

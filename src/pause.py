@@ -13,12 +13,16 @@ class Pause(Module):
     - back to menu
     - exit
     """
-    def __init__(self, bg: pygame.Surface) -> None:
+    def __init__(self,
+                 bg: pygame.Surface, dest: tuple[int, int], scale_factor: float
+                 ) -> None:
         self.background = bg
         self.selected_button: int = 0
         self.image: pygame.Surface
         self.buttons: list[Button] = []
         self._create_buttons()
+        self.dest = dest
+        self.scale_factore = scale_factor
 
     def process(self,
                 events: list[pygame.event.Event],
@@ -26,7 +30,9 @@ class Pause(Module):
                 screen: pygame.Surface) -> GameState:
         for event in events:
             if event.type == pygame.MOUSEBUTTONDOWN:
-                x, y = pygame.mouse.get_pos()
+                x, y = event.pos
+                x = int((x - self.dest[0]) / self.scale_factor)
+                y = int((y - self.dest[1]) / self.scale_factor)
                 for b in self.buttons:
                     if b.rect.collidepoint(x, y):
                         print("Mouse button", b.text, x, y)

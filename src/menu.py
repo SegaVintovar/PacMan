@@ -6,11 +6,13 @@ from .module import Module
 
 
 class Menu(Module):
-    def __init__(self, bg: pygame.Surface):
+    def __init__(self, bg: pygame.Surface, dest: tuple[int, int], scale_factor: float):
         self.background = bg
         self.image: pygame.Surface = self.background.copy()
         self.buttons: list[Button] = []
         # self.game = game
+        self.dest = dest
+        self.scale_factor = scale_factor
         self._create_buttons()
         self.seleceted_button: int = 0
         self._render_menu()
@@ -52,7 +54,9 @@ class Menu(Module):
         for event in ents:
             # mouse events handling
             if event.type == pygame.MOUSEBUTTONDOWN:
-                x, y = pygame.mouse.get_pos()
+                x, y = event.pos
+                x = int((x - self.dest[0]) / self.scale_factor)
+                y = int((y - self.dest[1]) / self.scale_factor)
                 for b in self.buttons:
                     if b.rect.collidepoint(x, y):
                         print("Mouse button", b.text, x, y)

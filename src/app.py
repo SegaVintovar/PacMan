@@ -51,13 +51,15 @@ class App():
         # then initializing all modules of the app
         self.game: Game = Game(
             self.config, self.canvas_size, self.scale_factor)
-        self.menu: Menu = Menu(self.menu_background.copy())
+        self.menu: Menu = Menu(
+            self.menu_background.copy(), self.dest, self.scale_factor)
         self.scoreboard: ScoreBoard = ScoreBoard(
             self.module_background.copy(), config)
         self.intructions: Instructions = Instructions(
             self.module_background.copy(),
             config=config)
-        self.pause = Pause(self.module_background.copy())
+        self.pause = Pause(
+            self.module_background.copy(), self.dest, self.scale_factor)
         self.win_loose = WinLoose(self.module_background.copy(), config)
         self.dict_modules: dict[int, Any[Module]] = {
             1: self.game,
@@ -86,7 +88,7 @@ class App():
         gs: GameState = self.state.process(evns, self.app_state, self.screen)
         for e in evns:
             if e.type == pygame.KEYDOWN and e.key == pygame.K_f and \
-               not gs.next_module == 6:
+               not self.state == self.win_loose:
                 pygame.display.toggle_fullscreen()
         if gs.reload:
             self.game = Game(self.config, self.canvas_size, self.scale_factor)
