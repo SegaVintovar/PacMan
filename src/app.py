@@ -91,10 +91,7 @@ class App():
     #       3. main_screen
     def process(self, evns: list[pygame.event.Event]) -> bool:
         gs: GameState = self.state.process(evns, self.app_state, self.screen)
-        for e in evns:
-            if e.type == pygame.KEYDOWN and e.key == pygame.K_f and \
-               not self.state == self.win_loose:
-                pygame.display.toggle_fullscreen()
+        
         if gs.reload:
             self.game = Game(self.config, self.canvas_size, self.scale_factor)
             self.dict_modules[1] = self.game

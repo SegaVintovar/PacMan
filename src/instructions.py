@@ -85,7 +85,7 @@ class Instructions(Module):
             "The pause menu has \"Save the score\" to save your",
             "current score without finishing the game.",
             sep,
-            "Cheat mode (for reviewers, works during the game)",
+            "Cheat mode is always on (for reviewers, works during the game)",
             "",
             "1: one extra life",
             "2: invincibility on / off (ghosts wander around)",
