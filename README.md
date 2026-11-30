@@ -57,7 +57,7 @@ The given maze gen was imported and instanciated with a given size and seed. The
 <!-- Technical summary of your implementation. -->
 Lanuage: Python 3
 
-We used pygame as a graphic library. It helped us with collision detection and input capturing.
+We used pygame as a graphic library. It helped us with collision detection and input capturing. BFS was used for pathfidning.
 
 ## General Software Architecture
 
@@ -67,4 +67,4 @@ We implemented modular structure of the pacman. Our main class is the App. It co
 ## Project Management
 
 <!-- Brief overview of how you managed the project + link to the dedicated project management directory. -->
-We started with maze creation and Pacman that respects Walls.
+We started with maze creation and Pacman that respects Walls. We placed this into Game class. Later Valentyn made a structure of the project, worked through the game progression, while Bastiaan was buzy with ...

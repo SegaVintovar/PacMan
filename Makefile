@@ -12,6 +12,8 @@ clean:
 	@rm -rf ./__pycache__
 	@rm -rf ./src/__pycache__
 	@rm -rf ./.mypy_cache
+
+uninstall:
 	@rm -rf .venv
 
 debug:
@@ -20,6 +22,9 @@ debug:
 build:
 	uv run pyinstaller pac-man.py --name pacman --onedir --noconfirm \
   --add-data "src/assets:src/assets" --add-data "config.json:." --paths .
+
+remove-build:
+	rm -rf ./.ruff_cache ./build ./dist 
 
 lint:
 	uv run flake8 .

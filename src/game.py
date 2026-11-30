@@ -138,7 +138,7 @@ class Game(Module):
             self.current_lvl.timer.resume()
             self.current_lvl.coward_timer.resume()
             for ghost in self.current_lvl.creatures:
-                ghost.pussy_timer.resume()
+                ghost.coward_timer.resume()
             self.paused = False
 
         for event in events:
@@ -167,7 +167,7 @@ class Game(Module):
                     self.current_lvl.timer.pause()
                     self.current_lvl.coward_timer.pause()
                     for ghost in self.current_lvl.creatures:
-                        ghost.pussy_timer.pause()
+                        ghost.coward_timer.pause()
                     self.paused = True
                     game_state.gs_update(5, self.pacman.points)
                     return game_state

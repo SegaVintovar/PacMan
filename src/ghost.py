@@ -30,8 +30,8 @@ class Ghost(Creature):
         self._direction: str = "left"
         self.eaten: bool = False
         self.being_coward: bool = False
-        pussy_timer: Timer = Timer(GHOST_COWARD_TIME)
-        self.pussy_timer: Timer = pussy_timer
+        coward_timer: Timer = Timer(GHOST_COWARD_TIME)
+        self.coward_timer: Timer = coward_timer
         self._coward_switch: int = 0
         self._coward_color: str = "blue"
         self._sprite_id: str = f"{self.name}-{self._direction}"
@@ -43,10 +43,10 @@ class Ghost(Creature):
         self.path: list[Cell] = []
 
     def pause_timer(self) -> None:
-        self.pussy_timer.pause()
+        self.coward_timer.pause()
 
     def resume_timer(self) -> None:
-        self.pussy_timer.resume()
+        self.coward_timer.resume()
 
     def _set_destination(self) -> None:
         if self._direction not in GHOST_DIRECTIONS:
@@ -80,19 +80,19 @@ class Ghost(Creature):
         self.being_coward = True
         # start_timer() does nothing when the timer already runs,
         # so reset first: a second super-pacgum gives a full new period
-        self.pussy_timer.reset()
-        self.pussy_timer.start_timer()
+        self.coward_timer.reset()
+        self.coward_timer.start_timer()
         self._update_pic()
 
     def disrespect_paccie(self) -> None:
         self.being_coward = False
         self._update_pic()
-        self.pussy_timer.reset()
+        self.coward_timer.reset()
 
     def _switch_coward_color(self) -> str:
         if not self.being_coward:
             return ""
-        if self.pussy_timer.time_since_start() >= (GHOST_COWARD_TIME / 3) * 2:
+        if self.coward_timer.time_since_start() >= (GHOST_COWARD_TIME / 3) * 2:
             self._coward_switch += 1
             if self._coward_switch % 2 == 1:
                 return "white"
@@ -217,7 +217,7 @@ class Ghost(Creature):
         }
 
         if (self.being_coward and
-                self.pussy_timer.time_since_start() >= GHOST_COWARD_TIME):
+                self.coward_timer.time_since_start() >= GHOST_COWARD_TIME):
             self.disrespect_paccie()
 
         if self._at_destination():
@@ -247,7 +247,7 @@ class Ghost(Creature):
                 pass
             else:
                 pacman.die()
-                self.pussy_timer.reset()
+                self.coward_timer.reset()
                 self.disrespect_paccie()
                 self.measure_spawn()
                 self.path = []

@@ -24,7 +24,7 @@ class GameConfig(BaseModel):
         description="Max time per level, in seconds",
         default=90
         )
-
+    # BaseModel attribute
     model_config = {"extra": "ignore"}
 
     def __init__(self, config_file_path: str | None = None) -> None:
