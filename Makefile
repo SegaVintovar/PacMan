@@ -18,17 +18,17 @@ debug:
 	uv run python -m pdb pac-man.py config.json
 
 build:
-	pyinstaller pac-man.py --name pacman --onedir --noconfirm \
+	uv run pyinstaller pac-man.py --name pacman --onedir --noconfirm \
   --add-data "src/assets:src/assets" --add-data "config.json:." --paths .
 
 lint:
-	flake8 .
-	mypy . --warn-return-any\
+	uv run flake8 .
+	uv run mypy . --warn-return-any\
 	 --warn-unused-ignores\
 	 --ignore-missing-imports\
 	 --disallow-untyped-defs\
 	 --check-untyped-defs
 
 lint-strict:
-	flake8 .
+	uv run flake8 .
 	uv run mypy . --strict

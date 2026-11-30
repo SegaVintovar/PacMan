@@ -30,8 +30,11 @@ To create executable package for linux run these commands
 
 <!-- Classic references (documentation, articles, tutorials). -->
 - pygame.org
-- pydantic.org
+- pydantic.dev
 
+### AI usage
+AI was used to generate all pictures and a text for the instruction page.
+Also it analyzed .git history and generated summury of who has done what, so the for project management part of the subject is completed.
 <!-- How AI was used: for which tasks and which parts of the project. -->
 
 ## Configuration
@@ -53,12 +56,13 @@ The given maze gen was imported and instanciated with a given size and seed. The
 
 <!-- Technical summary of your implementation. -->
 Lanuage: Python 3
+
 We used pygame as a graphic library. It helped us with collision detection and input capturing.
 
 ## General Software Architecture
 
 <!-- High-level overview: modules, classes, and their relationships. -->
-We implemented modular structure of the pacman. Our main class is the App. It consists of Modules and owns the main screen. The App controls which module is active. Every module has a method to process game events. Every module blits their image on the main screen. Modules are Game, Menu, ScoreBoard, Pause, Win_Loose.
+We implemented modular structure of the pacman. Our main class is the App. It consists of Modules and owns the main screen. The App controls which module is active. Every module has a method to process game events. Active module blits their image on the main screen. Modules are Game, Menu, ScoreBoard, Pause, Win_Loose.
 
 ## Project Management
 

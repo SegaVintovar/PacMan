@@ -6,7 +6,10 @@ from .module import Module
 
 
 class Menu(Module):
-    def __init__(self, bg: pygame.Surface, dest: tuple[int, int], scale_factor: float):
+    def __init__(self,
+                 bg: pygame.Surface,
+                 dest: tuple[int, int],
+                 scale_factor: float) -> None:
         self.background = bg
         self.image: pygame.Surface = self.background.copy()
         self.buttons: list[Button] = []

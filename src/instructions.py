@@ -8,18 +8,25 @@ from .module import Module
 
 
 class Instructions(Module):
-    def __init__(self, bg: pygame.Surface, config: GameConfig) -> None:
+    def __init__(self,
+                 bg: pygame.Surface,
+                 config: GameConfig,
+                 dest: tuple[int, int],
+                 scale_factor: float
+                 ) -> None:
         self.background = bg
         self.image: pygame.Surface = bg.copy()
         self.font = pygame.font.Font(FONT_PATH, FONT_SIZE - 5)
         self.config = config
         self.go_back: Button = Button(
             "Back to menu",
-            (int(WINDOW_SIZE[0] * 0.5), int(WINDOW_SIZE[1] * 0.1)),
+            (int(WINDOW_SIZE[0] * 0.3), int(WINDOW_SIZE[1] * 0.1)),
             (int(WINDOW_SIZE[0] * 0.01), int(WINDOW_SIZE[1] * 0.05)),
             2,
             pygame.color.Color(CYAN))
         self.scroll_pos = 0
+        self.dest = dest
+        self.scale_factor = scale_factor
         self._prep_rules()
 
     def _prep_rules(self) -> None:
@@ -87,7 +94,8 @@ class Instructions(Module):
         start_pos = (WINDOW_SIZE[0] * 0.25, WINDOW_SIZE[1] * 0.05)
         step = (FONT_SIZE - 15) * 2
         self.image = pygame.Surface(
-            (WINDOW_SIZE[0], (len(rules) + 2) * step), pygame.SRCALPHA).convert_alpha()
+            (WINDOW_SIZE[0], (len(rules) + 2) * step), pygame.SRCALPHA
+            ).convert_alpha()
         for i, rule in enumerate(rules):
             position = (start_pos[0], start_pos[1] + i * step)
             self.image.blit(
@@ -116,7 +124,9 @@ class Instructions(Module):
                         event.key == pygame.K_DOWN:
                     self.scroll_pos -= 10
             if event.type == pygame.MOUSEBUTTONDOWN:
-                x, y = pygame.mouse.get_pos()
+                x, y = event.pos
+                x = int((x - self.dest[0]) / self.scale_factor)
+                y = int((y - self.dest[1]) / self.scale_factor)
                 if self.go_back.rect.collidepoint(x, y):
                     game_state.gs_update(2)
             if event.type == pygame.MOUSEWHEEL:

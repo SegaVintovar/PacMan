@@ -136,6 +136,7 @@ class Game(Module):
 
         if self.paused:
             self.current_lvl.timer.resume()
+            self.current_lvl.coward_timer.resume()
             for ghost in self.current_lvl.creatures:
                 ghost.pussy_timer.resume()
             self.paused = False
@@ -164,6 +165,7 @@ class Game(Module):
                         event.key == pygame.K_q or
                         event.key == pygame.K_ESCAPE):
                     self.current_lvl.timer.pause()
+                    self.current_lvl.coward_timer.pause()
                     for ghost in self.current_lvl.creatures:
                         ghost.pussy_timer.pause()
                     self.paused = True
@@ -284,9 +286,6 @@ class Game(Module):
             dest=self.busted_pos)
         pygame.display.update()
         pygame.time.delay(2000)
-        # game_state.gs_update(6, self.pacman.points, False)
-        # game_state.busted = True
-        # return game_state
 
     def wasted(
             self, screen: pygame.Surface
@@ -294,11 +293,9 @@ class Game(Module):
         screen.blit(
             self.wasted_surface,
             dest=self.wasted_pos)
-        
+
         pygame.display.update()
         pygame.time.delay(2000)
-        
-        # return game_state
 
     def _display(
             self, map_image: pygame.Surface, screen: pygame.Surface

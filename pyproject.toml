@@ -15,4 +15,5 @@ dependencies = [
 	"flake8",
 	"mypy",
 	"pydantic-extra-types>=2.11.1",
+	"pyinstaller>=6.22.3",
 ]

@@ -11,19 +11,26 @@ from .module import Module
 
 
 class ScoreBoard(Module):
-    def __init__(self, bg: pygame.Surface, config: GameConfig) -> None:
+    def __init__(self,
+                 bg: pygame.Surface,
+                 config: GameConfig,
+                 dest: tuple[int, int],
+                 scale_factor: float
+                 ) -> None:
         self.scores: list[dict[str, Any]] = []
         self.config = config
         self.background = bg
         self.image = self.background.copy()
         self.go_back: Button = Button(
             "Back to menu",
-            (int(WINDOW_SIZE[0] * 0.5), int(WINDOW_SIZE[1] * 0.1)),
+            (int(WINDOW_SIZE[0] * 0.3), int(WINDOW_SIZE[1] * 0.1)),
             (int(WINDOW_SIZE[0] * 0.01), int(WINDOW_SIZE[1] * 0.05)),
             2,
             pygame.color.Color(CYAN))
         self.font: pygame.font.Font = pygame.font.Font(
             FONT_PATH, FONT_SIZE)
+        self.dest = dest
+        self.scale_factor = scale_factor
 
     def process(self,
                 events: list[pygame.event.Event],
@@ -38,7 +45,9 @@ class ScoreBoard(Module):
                     game_state.gs_update(2)
                     return game_state
             if event.type == pygame.MOUSEBUTTONDOWN:
-                x, y = pygame.mouse.get_pos()
+                x, y = event.pos
+                x = int((x - self.dest[0]) / self.scale_factor)
+                y = int((y - self.dest[1]) / self.scale_factor)
                 if self.go_back.rect.collidepoint(x, y):
                     game_state.gs_update(2)
                     return game_state

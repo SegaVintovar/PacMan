@@ -51,10 +51,6 @@ to follow the subject we need to do:
         - WinLoose Module
 
 Extras - our ideas that we want to implement
-    - to do:
-        - start screen with animation
-    - maybe:
-        - multiplayer
     - done:
         - mouse detection in the menu
 

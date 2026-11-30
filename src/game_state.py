@@ -19,9 +19,6 @@ class GameState():
                   next_module: int,
                   extra: int = 0,
                   win: bool = False
-                #   busted: bool = False,
-                #   wasted: bool = False,
-                #   lvl_completed: bool = False
                   ) -> None:
         if next_module == 0:
             self.running = False

@@ -5,6 +5,6 @@ __pycache__
 scores.json
 .gitignore
 project_state_1311.md
-dist/
+Linux_dist/
 build/
 pac-man.spec

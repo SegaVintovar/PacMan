@@ -54,10 +54,15 @@ class App():
         self.menu: Menu = Menu(
             self.menu_background.copy(), self.dest, self.scale_factor)
         self.scoreboard: ScoreBoard = ScoreBoard(
-            self.module_background.copy(), config)
+            self.module_background.copy(),
+            config,
+            self.dest,
+            self.scale_factor)
         self.intructions: Instructions = Instructions(
             self.module_background.copy(),
-            config=config)
+            config,
+            self.dest,
+            self.scale_factor)
         self.pause = Pause(
             self.module_background.copy(), self.dest, self.scale_factor)
         self.win_loose = WinLoose(self.module_background.copy(), config)

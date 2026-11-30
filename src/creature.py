@@ -1,5 +1,3 @@
-# from .map import Map
-from pydantic_extra_types.coordinate import Coordinate
 from abc import ABC, abstractmethod
 from .constants import TILE
 import pygame
@@ -8,7 +6,7 @@ from .cell import Cell
 
 
 class Creature(ABC):
-    def __init__(self, name: str, position: Coordinate) -> None:
+    def __init__(self, name: str, position: tuple[int, int]) -> None:
         self.name = name
         self.position = position
         self.cell_x: int = -1
