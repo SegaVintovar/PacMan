@@ -91,7 +91,7 @@ class App():
     #       3. main_screen
     def process(self, evns: list[pygame.event.Event]) -> bool:
         gs: GameState = self.state.process(evns, self.app_state, self.screen)
-        
+
         if gs.reload:
             self.game = Game(self.config, self.canvas_size, self.scale_factor)
             self.dict_modules[1] = self.game
@@ -175,8 +175,8 @@ class App():
                 else:
                     txt = " ".join(comp)
                     raise NameError(f"Wrong sprite name {txt}")
-            except NameError as err:
-                print("Something went wrong with loading the sprites: ", err)
-            except SpriteLoadingError as err:
-                print("failed loading in the sprites: ", err)
+            except (SpriteLoadingError, NameError) as err:
                 self.spriteErrors.append(err)
+                continue
+        if len(self.spriteErrors) > 0:
+            print([err for err in self.spriteErrors])
