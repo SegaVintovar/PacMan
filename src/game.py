@@ -307,7 +307,7 @@ class Game(Module):
         map_image = self.current_lvl.map.map_image.copy()
         # if we finished current level
         if self.current_lvl.process(map_image, self.pacman) is True:
-
+            self.current_lvl_id += 1
             if self.current_lvl_id == len(self.config.level):
                 # here we finally won
                 game_state.gs_update(6, self.pacman.points, True)
@@ -405,15 +405,15 @@ class Game(Module):
     def lvl_complete(
             self, screen: pygame.Surface
             ) -> None:
-        """Go to the next level number and show the "mission passed" banner.
+        """Show the "mission passed" banner.
 
-        It adds 1 to ``current_lvl_id``, draws the banner, refreshes the
+        Draws the banner, refreshes the
         display and waits for two seconds.
 
         Args:
             screen: The real window surface to draw the banner on.
         """
-        self.current_lvl_id += 1
+        # self.current_lvl_id += 1
         screen.blit(self.mission_passed,
                     dest=self.mis_pas_pos)
         pygame.display.update()

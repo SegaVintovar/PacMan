@@ -32,7 +32,6 @@ class GameState():
             running: True if the game is running.
             win: True if the game was won.
         """
-        # for now extra is a string, but it maybe changed
         self.next_module = next_module
         self.previous: int = 0
         self.running = running
@@ -75,9 +74,6 @@ class GameState():
         self.win = win
         if extra:
             self.extra = extra
-        # self.wasted = wasted
-        # self.busted = busted
-        # self.lvl_completed = lvl_completed
 
     def quit(self) -> None:
         """Ask the App to exit."""
@@ -93,5 +89,3 @@ class GameState():
         self.next_module = 1
         if not self.running:
             self.running = True
-    # def __repr__(self) -> tuple[int, bool, str]:
-    #     return (self.next_module, self.running, self.extra)

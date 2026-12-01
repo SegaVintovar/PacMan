@@ -111,15 +111,17 @@ class ScoreBoard(Module):
         print("fill image: ", self.scores)
         self.image = self.background.copy()
         if self.scores:
-            start_pos = (WINDOW_SIZE[0] * 0.3, WINDOW_SIZE[1] * 0.2)
+            start_pos = (WINDOW_SIZE[0] * 0.3, WINDOW_SIZE[1] * 0.15)
             for i, score in enumerate(self.scores):
+                if i == 10:
+                    break
                 s = score["score"]
                 n = score["name"]
                 line = self.font.render(
                     f"{n}: {s}", True, PINK
                     )
                 position = (
-                    start_pos[0], start_pos[1] + i * WINDOW_SIZE[1] * 0.1)
+                    start_pos[0], start_pos[1] + i * WINDOW_SIZE[1] * 0.08)
                 self.image.blit(line, position)
         else:
             self.image.blit(

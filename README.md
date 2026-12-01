@@ -35,7 +35,7 @@ To create executable package for linux run these commands
 - peers
 
 ### AI usage
-AI was used to generate all pictures and a text for the instruction page and the text for the package instructions.
+AI was used to generate all pictures, the text for the instruction page, the text for the package instructions and docstrings.
 
 Also it analyzed .git history and generated summury of who has done what, so the project management part of the subject is completed.
 <!-- How AI was used: for which tasks and which parts of the project. -->
