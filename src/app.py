@@ -91,7 +91,7 @@ class App():
     #       3. main_screen
     def process(self, evns: list[pygame.event.Event]) -> bool:
         gs: GameState = self.state.process(evns, self.app_state, self.screen)
-        
+
         if gs.reload:
             self.game = Game(self.config, self.canvas_size, self.scale_factor)
             self.dict_modules[1] = self.game

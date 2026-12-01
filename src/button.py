@@ -19,7 +19,7 @@ class Button():
             self.font: pygame.font.Font = pygame.font.Font(
                 FONT_PATH, FONT_SIZE)
         except (FileNotFoundError, PermissionError) as e:
-            raise e("Could not upload the font")
+            raise e
         self.font_color: pygame.color.Color = font_color
         self.image.blit(
             self.font.render(self.text, True, self.font_color),
