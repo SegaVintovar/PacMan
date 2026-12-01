@@ -1,3 +1,5 @@
+"""Absolute paths of the folders of the project."""
+
 from pathlib import Path
 
 

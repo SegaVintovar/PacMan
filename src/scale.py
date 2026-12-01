@@ -1,12 +1,22 @@
+"""Helper that fits the fixed-size game canvas to the real screen."""
+
 from .constants import WINDOW_SIZE
 
 
 def canvass_dest(
         screen_size: tuple[int, int]
         ) -> tuple[tuple[int, int], tuple[int, int], float]:
-    """
-   Taking current screen size and returns scale factor,
-   canvas_size and destination to blit the WINDOW we were working with
+    """Compute how the WINDOW_SIZE canvas fits on the real screen.
+
+    The canvas is scaled by one factor (the aspect ratio is kept) so that it
+    fits completely. It is centered horizontally and put at the top.
+
+    Args:
+        screen_size: Width and height of the real screen, in pixels.
+
+    Returns:
+        A tuple (canvas_size, dest, scale_factor): the size of the scaled
+        canvas, its top-left position on the screen, and the scale factor.
     """
     width, height = screen_size
     scale_factor = min(

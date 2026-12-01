@@ -1,3 +1,5 @@
+"""The game screen: the header and footer (HUD) and the Game module."""
+
 from .config import GameConfig
 from .pacman import Pacman
 import pygame
@@ -11,7 +13,25 @@ from .module import Module
 
 
 class Header():
+    """The bar at the top of the game screen.
+
+    It shows the score, the names of the authors and the level number.
+
+    Attributes:
+        config: The game configuration.
+        width: Width of the maze, in cells.
+        screen_size: Size of the canvas the game is drawn on.
+        image: The surface of the bar.
+        font: The font of the texts.
+    """
+
     def __init__(self, config: GameConfig, size: tuple[int, int]) -> None:
+        """Create the header bar.
+
+        Args:
+            config: The game configuration.
+            size: Size of the canvas the game is drawn on.
+        """
         self.config: GameConfig = config
         self.width = config.width
         self.screen_size = size
@@ -21,6 +41,12 @@ class Header():
             FONT_PATH, FONT_SIZE)
 
     def _current_score_n_lvl(self, current_level: int, score: int) -> None:
+        """Draw the score, the title and the level number on the bar.
+
+        Args:
+            current_level: The level number to show.
+            score: The score to show.
+        """
         self.image.fill("black")
         self.image.blit(
             self.font.render(
@@ -45,12 +71,38 @@ class Header():
                 current_lvl: int,
                 score: int
                 ) -> None:
+        """Draw the header at the top of the screen.
+
+        Args:
+            screen: The surface to draw on.
+            current_lvl: The level number to show.
+            score: The score to show.
+        """
         self._current_score_n_lvl(current_lvl, score)
         screen.blit(self.image, dest=(0, 0))
 
 
 class Footer():
+    """The bar at the bottom of the game screen.
+
+    It shows the lives that are left, the remaining time and, in cheat mode,
+    the word "Invincible".
+
+    Attributes:
+        config: The game configuration.
+        width: Width of the maze, in cells.
+        screen_size: Size of the canvas the game is drawn on.
+        image: The surface of the bar.
+        font: The font of the texts.
+    """
+
     def __init__(self, config: GameConfig, size: tuple[int, int]) -> None:
+        """Create the footer bar.
+
+        Args:
+            config: The game configuration.
+            size: Size of the canvas the game is drawn on.
+        """
         self.config: GameConfig = config
         self.width: int = config.width
         self.screen_size = size
@@ -63,6 +115,14 @@ class Footer():
     def _current_lives_n_timer(
             self, time: int, lives: int, invincible: bool
             ) -> None:
+        """Draw the lives, the remaining time and the invincibility label.
+
+        Args:
+            time: Seconds that are left in the level. If it is negative, only
+            the lives are drawn.
+            lives: Lives that are left.
+            invincible: True if the cheat mode "invincible" is on.
+        """
         self.image.blit(
             self.font.render(f"Lives left: {lives}", True, (255, 0, 0)
                              ),
@@ -88,6 +148,13 @@ class Footer():
 
     def show_me(self,
                 screen: pygame.Surface, time: int, pacman: Pacman) -> None:
+        """Redraw the footer and put it at the bottom of the screen.
+
+        Args:
+            screen: The surface to draw on.
+            time: Seconds that are left in the level.
+            pacman: The player (provides the lives and the invincible flag).
+        """
         self.image.fill("black")
         self._current_lives_n_timer(time, pacman.lives, pacman.invincible)
         screen.blit(self.image, (0, (WINDOW_SIZE[1] - HEADER_HEIGHT)))
@@ -98,10 +165,51 @@ class Footer():
 #     def show_me()
 
 class Game(Module):
+    """The game itself: the levels, the player and the cheat keys.
+
+    Game is a Module. At the start it builds all the levels and one Pacman. The
+    score and the lives of Pacman are kept from level to level. Every frame it
+    handles the keyboard, updates the current level and checks if the level was
+    cleared, the time is up or all lives are lost.
+
+    Keys: W / A / S / D move Pacman, Space / Q / Esc pause the game. Cheat
+    keys: 1 gives one extra life, 2 switches invincibility on or off and 3
+    skips the current level.
+
+    Attributes:
+        config: The game configuration.
+        levels: All the levels of the game.
+        current_lvl_id: Index of the current level in ``levels``.
+        current_lvl: The level that is played now.
+        pacman: The player.
+        canvas_size: Size of the scaled drawing area.
+        header: The bar at the top of the screen.
+        footer: The bar at the bottom of the screen.
+        paused: True while the game is paused.
+        wasted_surface: Picture shown when the time is up.
+        wasted_pos: Position of that picture.
+        busted_surf: Picture shown when all lives are lost.
+        busted_pos: Position of that picture.
+        mission_passed: Picture shown when a level is cleared.
+        mis_pas_pos: Position of that picture.
+    """
+
     def __init__(
             self, config: GameConfig, canvas_size: tuple[int, int],
             scale_factor: float
             ) -> None:
+        """Create all the levels, the player and the HUD.
+
+        Args:
+            config: The game configuration.
+            canvas_size: Size of the scaled drawing area on the window.
+            scale_factor: Ratio between the real window and WINDOW_SIZE. It is
+            used to place the banner pictures.
+
+        Raises:
+            FileNotFoundError: If one of the banner pictures is missing.
+            PermissionError: If one of the banner pictures cannot be read.
+        """
         self.config = config
         self.levels: list[Level] = []
         self.current_lvl_id: int = 0
@@ -131,6 +239,26 @@ class Game(Module):
                 game_state: GameState,
                 screen: pygame.Surface
                 ) -> GameState:
+        """Run one frame of the game.
+
+        It starts the level timer when the player comes from the menu, resumes
+        the timers after a pause, handles the key presses (moving, pause and
+        cheat keys), updates and draws the current level and then checks:
+
+        - all gums eaten: the next level starts, or the game is won after the
+          last level;
+        - time is up ("wasted"): the game is lost;
+        - no lives left ("busted"): the game is lost.
+
+        Args:
+            events: The pygame events of this frame.
+            game_state: The shared GameState. It is changed to ask for another
+            module (the pause menu or the win/lose screen) or for a banner.
+            screen: The surface to draw the HUD and the map on.
+
+        Returns:
+            The same GameState object, possibly updated.
+        """
         if game_state.previous == 2:
             self.current_lvl.timer.start_timer()
 
@@ -206,14 +334,22 @@ class Game(Module):
                 tuple[pygame.Surface, tuple[int, int]],
                 tuple[pygame.Surface, tuple[int, int]],
                 tuple[pygame.Surface, tuple[int, int]]]:
-        """
-        return three tuples, each one has two members,
-        one is busted/wasted/mission+passed surface
-        and another is its position.
-        if loading fails, it raises Exception
-        [busted, wasted, mission_passed]
-        """
+        """Load the three banner pictures and compute where to draw them.
 
+        BUSTED_hires.png, WASTED_hires.png and mission_passed.png are scaled to
+        85 % of the window width (the aspect ratio is kept).
+
+        Args:
+            scale_factor: Ratio between the real window and WINDOW_SIZE.
+
+        Returns:
+            Three tuples (surface, position), in the order busted, wasted and
+            mission passed.
+
+        Raises:
+            FileNotFoundError: If a picture is missing.
+            PermissionError: If a picture cannot be read.
+        """
         try:
             original = pygame.image.load(
                 ASSETS_DIR / "BUSTED_hires.png")
@@ -269,8 +405,13 @@ class Game(Module):
     def lvl_complete(
             self, screen: pygame.Surface
             ) -> None:
-        """
-        Mission Complete
+        """Go to the next level number and show the "mission passed" banner.
+
+        It adds 1 to ``current_lvl_id``, draws the banner, refreshes the
+        display and waits for two seconds.
+
+        Args:
+            screen: The real window surface to draw the banner on.
         """
         self.current_lvl_id += 1
         screen.blit(self.mission_passed,
@@ -281,6 +422,13 @@ class Game(Module):
     def busted(
             self, screen: pygame.Surface
             ) -> None:
+        """Show the "busted" banner for two seconds.
+
+        The player lost all the lives.
+
+        Args:
+            screen: The real window surface to draw the banner on.
+        """
         screen.blit(
             self.busted_surf,
             dest=self.busted_pos)
@@ -290,6 +438,11 @@ class Game(Module):
     def wasted(
             self, screen: pygame.Surface
             ) -> None:
+        """Show the "wasted" banner (the time is up) for two seconds.
+
+        Args:
+            screen: The real window surface to draw the banner on.
+        """
         screen.blit(
             self.wasted_surface,
             dest=self.wasted_pos)
@@ -300,6 +453,16 @@ class Game(Module):
     def _display(
             self, map_image: pygame.Surface, screen: pygame.Surface
             ) -> None:
+        """Draw the header, the footer and the map on the screen.
+
+        The map is scaled to the space between the header and the footer. The
+        remaining time is ``level_max_time`` minus the seconds that have
+        passed.
+
+        Args:
+            map_image: The map of the level with the gums and creatures on it.
+            screen: The surface to draw on.
+        """
         scaled_map = pygame.transform.scale(
             map_image,
             (WINDOW_SIZE[0], WINDOW_SIZE[1] - HEADER_HEIGHT * 2)
@@ -312,8 +475,11 @@ class Game(Module):
         screen.blit(scaled_map, dest=(0, HEADER_HEIGHT))
 
     def _prepare_levels(self) -> None:
-        """"
-        First lvl seed comes form the subject, rest random.
+        """Create all the levels named in the config.
+
+        The first level uses the seed of the config. For the other levels the
+        seed is ``int(random.random())``, which is always 0, and the maze
+        generator treats a seed of 0 as "no seed", so these mazes are random.
         """
         rnd = random.Random()
         int(rnd.random())
@@ -329,12 +495,22 @@ class Game(Module):
         print(f"Game: {len(self.config.level)} levels prepared")
 
     def start_current_lvl(self) -> None:
+        """Start the level with the index ``current_lvl_id``.
+
+        It makes that level the current one, restarts its timer and puts Pacman
+        on the spawn cell of the new map.
+        """
         self.current_lvl = self.levels[self.current_lvl_id]
         self.current_lvl.timer.start_time = pygame.time.get_ticks()
         self.pacman.map = self.current_lvl.map
         self.pacman.go_to_next_level(self.current_lvl.map)
 
     def packie_still_alive(self) -> bool:
+        """Tell whether the player still has lives.
+
+        Returns:
+            True if Pacman has at least one life left.
+        """
         if self.pacman.lives > 0:
             return True
         return False

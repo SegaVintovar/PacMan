@@ -1,3 +1,5 @@
+"""The win/lose screen: name entry and saving of the score."""
+
 from .module import Module
 import pygame
 from .game_state import GameState
@@ -8,7 +10,18 @@ from typing import Any
 
 
 class ScoreValidationError(Exception):
+    """Raised when the highscore file contains invalid data.
+
+    Attributes:
+        message: The description of the problem.
+    """
+
     def __init__(self, message: str) -> None:
+        """Create the error.
+
+        Args:
+            message: The description of the problem.
+        """
         self.message = message
         super().__init__(self.message)
 
@@ -16,7 +29,31 @@ class ScoreValidationError(Exception):
 # enter your name to add the score with a name to the scoreslist
 # how to pass score from here to the
 class WinLoose(Module):
+    """The screen at the end of a game, where the player saves the score.
+
+    It is also used by "Save the score" in the pause menu. It shows the result
+    and lets the player type a name (at most 10 characters: letters, digits and
+    spaces). Enter saves the name and the score in the highscore file (the best
+    10 are kept) and goes back to the menu. Esc goes back to the menu without
+    saving.
+
+    Attributes:
+        background: The background picture.
+        config: The game configuration (name of the highscore file).
+        image: The picture of the screen as it is drawn now.
+        name: The name that the player has typed so far.
+        font: The font of the normal texts.
+        hfont: The bigger font of the header and the name.
+        score: Not used at the moment (the score comes in the GameState).
+    """
+
     def __init__(self, bg: pygame.Surface, config: GameConfig) -> None:
+        """Create the screen.
+
+        Args:
+            bg: The background picture.
+            config: The game configuration (name of the highscore file).
+        """
         self.background = bg
         self.config = config
         self.image: pygame.Surface = self.background.copy()
@@ -43,6 +80,21 @@ class WinLoose(Module):
                 events: list[pygame.event.Event],
                 gs: GameState,
                 screen: pygame.Surface) -> GameState:
+        """Handle the typing and draw the screen.
+
+        The header depends on the situation: "Congratulations!" after a win,
+        "You lost." after a lost game and "Save your current result here" when
+        the player comes from the pause menu. The score is read from
+        ``gs.extra``.
+
+        Args:
+            events: The pygame events of this frame.
+            gs: The shared GameState.
+            screen: The surface to draw on.
+
+        Returns:
+            The GameState. ``next_module`` is the menu after Enter or Esc.
+        """
         score = gs.extra
         win = gs.win
         if win:
@@ -77,6 +129,14 @@ class WinLoose(Module):
         return gs
 
     def _update_image(self, header: str, score: int) -> None:
+        """Draw the header, the typed name and the score on the background.
+
+        The result is stored in ``self.image``.
+
+        Args:
+            header: The big title of the screen.
+            score: The score to show.
+        """
         img_cpy = self.background.copy()
         self.image = img_cpy
         # header
@@ -101,6 +161,14 @@ class WinLoose(Module):
         self.image.blit(s[0], s[1])
 
     def _upload_scores(self) -> list[dict[str, Any]]:
+        """Load the highscores from the file.
+
+        Problems with the file are printed and not raised.
+
+        Returns:
+            The scores, best first. The list is empty if the file is missing or
+            cannot be read.
+        """
         try:
             with open(self.config.highscore_filename, mode="r") as file:
                 scores: list[dict[str, Any]] = json.load(file)
@@ -117,6 +185,16 @@ class WinLoose(Module):
         return scores
 
     def validate_scores(self, scores: list[dict[str, int]]) -> None:
+        """Check that every entry of the scores has a "score" key.
+
+        The first entry without that key is removed from the list.
+
+        Args:
+            scores: The scores that were read from the file.
+
+        Raises:
+            ScoreValidationError: If an entry has no "score" key.
+        """
         for score in scores:
             if "score" not in score.keys():
                 scores.remove(score)
@@ -124,6 +202,12 @@ class WinLoose(Module):
                 raise ScoreValidationError(f"Invalid key in scores: {keys[0]}")
 
     def _save_score(self, score: int, name: str) -> None:
+        """Add a score to the highscore file and keep the best 10.
+
+        Args:
+            score: The score to save.
+            name: The name of the player. If it is empty, "Player" is used.
+        """
         scores = self._upload_scores()
         scores = [] if not scores else scores
         name = "Player" if not name else name

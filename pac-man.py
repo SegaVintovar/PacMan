@@ -1,3 +1,11 @@
+"""Entry point of the Pac-Man game.
+
+Run it with ``python3 pac-man.py config.json``. The script validates the
+command line, builds the GameConfig (falling back to the default values when
+the file is unusable), creates the App and runs the main loop until the player
+quits.
+"""
+
 from src.app import App
 import pygame
 import sys
@@ -6,6 +14,18 @@ from src.constants import FPS
 
 
 def main() -> None:
+    """Validate the arguments, create the App and run the game loop.
+
+    Exactly one argument is expected: the path of a ``.json`` config file. If
+    it is missing, has the wrong extension or cannot be validated, the reason
+    is printed and the game starts with the default GameConfig. If the App
+    cannot be created (for example a missing asset), the error is printed and
+    the program exits with status 1.
+
+    Once per frame the loop gives the pygame events to App.process(), limits
+    the speed to FPS and refreshes the display. It stops when process() returns
+    False, and pygame is shut down.
+    """
     try:
         if len(sys.argv) != 2:
             raise Exception(

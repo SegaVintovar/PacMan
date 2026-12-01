@@ -1,3 +1,10 @@
+"""The App: the top-level object that owns the window and all the screens.
+
+It creates the screens (game, menu, scoreboard, instructions, pause and
+win/lose) and switches between them, based on the GameState that the active
+screen returns.
+"""
+
 import pygame
 import os
 from .config import GameConfig
@@ -20,14 +27,49 @@ from .scale import canvass_dest
 
 
 class App():
-    """
-    Handles final output, by knowing current state
-    delegates input.
-    Members Game, Menu, Pause, WinLoose, Instructions.
-    also it owns main_screen(WINDOW)
+    """Own the window and switch between the screens of the game.
 
+    The App opens the fullscreen window, loads the sprites into the SpriteBank
+    and creates one instance of every Module. Every frame it gives the pygame
+    events to the active module, reads the GameState that comes back and
+    decides which module is active next.
+
+    Attributes:
+        config: The validated game configuration.
+        main_screen: The real (fullscreen) window surface.
+        screen: The WINDOW_SIZE surface that the modules draw on. It is scaled
+        onto main_screen.
+        canvas_size: Size of the scaled drawing area on the real window.
+        dest: Top-left position of the scaled drawing area on the window.
+        scale_factor: Ratio between the real window and WINDOW_SIZE.
+        clock: The pygame clock used by the main loop to limit the FPS.
+        app_state: The GameState shared by all the modules.
+        spriteErrors: Errors collected while loading the sprites.
+        game: The Game module.
+        menu: The Menu module.
+        scoreboard: The ScoreBoard module.
+        intructions: The Instructions module (the name is spelled like this).
+        pause: The Pause module.
+        win_loose: The WinLoose module.
+        dict_modules: Module instances by their id (0 = exit, 1 = game,
+        2 = menu, 3 = scoreboard, 4 = instructions, 5 = pause,
+        6 = win/lose screen).
+        state: The module that is active now.
     """
+
     def __init__(self, config: GameConfig) -> None:
+        """Initialise pygame, open the window and create all the modules.
+
+        The window is opened fullscreen with the size of the current display
+        and the game starts in the main menu.
+
+        Args:
+            config: The validated game configuration, shared with the modules.
+
+        Raises:
+            FileNotFoundError: If a required asset (sprite, font or image) is
+            missing.
+        """
         self.config = config
         pygame.init()
         info = pygame.display.Info()
@@ -90,6 +132,28 @@ class App():
     #       2. gamestate
     #       3. main_screen
     def process(self, evns: list[pygame.event.Event]) -> bool:
+        """Run one frame: give the events to the active module and draw.
+
+        The active module processes the events and returns the shared
+        GameState. Then:
+
+        - if a reload was requested (a finished game went back to the menu), a
+          fresh Game is created;
+        - if the game asked for a banner (busted, wasted or mission passed), it
+          is shown for two seconds;
+        - otherwise the surface of the module is scaled onto the window.
+
+        The module of the next frame is taken from ``next_module`` of the state
+        (0 means exit).
+
+        Args:
+            evns: The pygame events of this frame.
+
+        Returns:
+            True while the game has to keep running, False when the player
+            asked
+            to exit.
+        """
         gs: GameState = self.state.process(evns, self.app_state, self.screen)
 
         if gs.reload:
@@ -120,6 +184,22 @@ class App():
         return True
 
     def _fill_sprite_bank(self) -> None:
+        """Load every picture of assets/sprites into the SpriteBank.
+
+        The file name decides where a sprite is stored. For example
+        ``pacman_A_wide.png`` becomes ``("pacman", "A-wide")``,
+        ``pacman_death_03.png`` becomes ``("pacman", "death-03")``,
+        ``ghost_red_left.png`` becomes ``("ghost", "Blinky-left")`` (the color
+        is translated to the ghost name with GHOSTS), ``ghost_eyes_up.png``
+        becomes ``("ghost", "eyes-up")`` and ``fruit_cherry.png`` becomes
+        ``("fruit", "cherry")``.
+
+        A file with a wrong name or type is reported and skipped. The
+        SpriteLoadingErrors are also collected in ``self.spriteErrors``.
+
+        Raises:
+            FileNotFoundError: If the sprites folder is missing.
+        """
         _sprites: Path = ASSETS_DIR / "sprites"
         _files: list[str] = [f for f in os.listdir(_sprites)]
         name: str = ""
