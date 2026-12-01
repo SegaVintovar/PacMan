@@ -1,3 +1,5 @@
+"""The main menu."""
+
 from .constants import WINDOW_SIZE, PINK
 import pygame
 from .button import Button
@@ -6,10 +8,33 @@ from .module import Module
 
 
 class Menu(Module):
+    """The main menu with the buttons Start, ScoreBoard, Instructions and Exit.
+
+    W and S select a button, Enter chooses it and Q or Esc exits. The mouse
+    works as well.
+
+    Attributes:
+        background: The background picture.
+        image: The picture of the menu as it is drawn now.
+        buttons: The buttons of the menu.
+        dest: Top-left position of the scaled canvas on the window.
+        scale_factor: Ratio between the real window and WINDOW_SIZE.
+        seleceted_button: Index of the selected button. It is used modulo
+        the number of buttons, so the selection wraps around.
+    """
+
     def __init__(self,
                  bg: pygame.Surface,
                  dest: tuple[int, int],
                  scale_factor: float) -> None:
+        """Create the menu and its buttons.
+
+        Args:
+            bg: The background picture.
+            dest: Top-left position of the scaled canvas on the window. It is
+            used to convert the position of the mouse.
+            scale_factor: Ratio between the real window and WINDOW_SIZE.
+        """
         self.background = bg
         self.image: pygame.Surface = self.background.copy()
         self.buttons: list[Button] = []
@@ -21,6 +46,11 @@ class Menu(Module):
         self._render_menu()
 
     def _create_buttons(self) -> None:
+        """Create the four buttons, one under the other.
+
+        They lead to the game (1), the scoreboard (3), the instructions (4) and
+        exit (0).
+        """
         size: tuple[int, int] = (
             int(WINDOW_SIZE[0] * 0.4), int(WINDOW_SIZE[1] * 0.05)
             )
@@ -36,6 +66,11 @@ class Menu(Module):
             self.buttons.append(Button(b[0], size, position, b[1]))
 
     def _render_menu(self) -> None:
+        """Draw the menu with the selected button highlighted.
+
+        The selected button gets a pink frame and a cyan label. The result is
+        stored in ``self.image``.
+        """
         selected = self.seleceted_button % len(self.buttons)
         base = self.background.copy()
         for i, btn in enumerate(self.buttons):
@@ -54,6 +89,18 @@ class Menu(Module):
             game_state: GameState,
             screen: pygame.Surface
             ) -> GameState:
+        """Handle the input and draw the menu.
+
+        Args:
+            ents: The pygame events of this frame.
+            game_state: The shared GameState.
+            screen: The surface to draw on.
+
+        Returns:
+            The GameState. ``next_module`` is changed when a button was chosen
+            or
+            the player quit.
+        """
         for event in ents:
             # mouse events handling
             if event.type == pygame.MOUSEBUTTONDOWN:

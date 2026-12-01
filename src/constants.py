@@ -1,3 +1,9 @@
+"""Constants shared by the whole game.
+
+Window and tile sizes, speeds of the creatures, key and direction maps, the
+data of the ghosts and the colors.
+"""
+
 from .paths import ASSETS_DIR
 
 WINDOW_SIZE = (1400, 1200)

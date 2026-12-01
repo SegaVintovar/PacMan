@@ -13,7 +13,7 @@ Key skills have been developed:
 - Work with graphics
 
 ## Instructions
-Pacman can be ran with and without
+Pacman can be ran with or without configuration file
 <!-- Installation, compilation and/or execution (Makefile rules, how to launch: python3 pac-man.py config.json). -->
 ### Installation
 make install
@@ -29,18 +29,37 @@ To create executable package for linux run these commands
 ## Resources
 
 <!-- Classic references (documentation, articles, tutorials). -->
-- pygame.org
-- pydantic.dev
+- [PyGame](https://pygame.org)
+- [Pydantic](https://pydantic.dev)
+- [MD syntax](https://www.markdownguide.org/basic-syntax/)
+- peers
 
 ### AI usage
-AI was used to generate all pictures and a text for the instruction page.
-Also it analyzed .git history and generated summury of who has done what, so the for project management part of the subject is completed.
+AI was used to generate all pictures and a text for the instruction page and the text for the package instructions.
+
+Also it analyzed .git history and generated summury of who has done what, so the project management part of the subject is completed.
 <!-- How AI was used: for which tasks and which parts of the project. -->
 
 ## Configuration
 
 To run a Pacman with your own custom configutration, you need a JSON file what is passed as an argument to the pacman .py/executable.
 <!-- Config file structure, every key, default values, comment syntax, faulty-config handling. -->
+### Config file example
+
+    {
+        "level": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+        "lives": "1",
+        "pacgum": "35",
+        "points_per_pacgum": "10",
+        "points_per_super_pacgum": "50",
+        "points_per_ghost": "200",
+        "width": "15",
+        "height": "15",
+        "seed": "42",
+        "level_max_time": "120"
+    }
+
+Wrong config file will lead the game to be loaded with default configuration.
 
 ## Highscore
 

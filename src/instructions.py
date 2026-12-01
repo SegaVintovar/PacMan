@@ -1,3 +1,5 @@
+"""The instructions screen: rules and controls that can be scrolled."""
+
 from .config import GameConfig
 import pygame
 from .constants import (
@@ -8,12 +10,38 @@ from .module import Module
 
 
 class Instructions(Module):
+    """The "Instructions" screen.
+
+    It shows the goal, the controls, the rules, the scoring and the cheat keys.
+    The numbers in the text (lives, time limit, points) come from the config,
+    so they always match the settings. The text can be scrolled.
+
+    Attributes:
+        background: The background picture.
+        image: The surface with the rendered text.
+        font: The font of the text.
+        config: The game configuration.
+        go_back: The "Back to menu" button.
+        scroll_pos: Vertical offset of the text, in pixels.
+        dest: Top-left position of the scaled canvas on the window.
+        scale_factor: Ratio between the real window and WINDOW_SIZE.
+    """
+
     def __init__(self,
                  bg: pygame.Surface,
                  config: GameConfig,
                  dest: tuple[int, int],
                  scale_factor: float
                  ) -> None:
+        """Create the screen and render the text.
+
+        Args:
+            bg: The background picture.
+            config: The game configuration.
+            dest: Top-left position of the scaled canvas on the window. It is
+            used to convert the position of the mouse.
+            scale_factor: Ratio between the real window and WINDOW_SIZE.
+        """
         self.background = bg
         self.image: pygame.Surface = bg.copy()
         self.font = pygame.font.Font(FONT_PATH, FONT_SIZE - 5)
@@ -30,6 +58,10 @@ class Instructions(Module):
         self._prep_rules()
 
     def _prep_rules(self) -> None:
+        """Render the lines of the instructions on one tall surface.
+
+        The result is stored in ``self.image``.
+        """
         cfg = self.config
         sep = " <<----------->> "
         rules = [
@@ -85,7 +117,7 @@ class Instructions(Module):
             "The pause menu has \"Save the score\" to save your",
             "current score without finishing the game.",
             sep,
-            "Cheat mode (for reviewers, works during the game)",
+            "Cheat mode is always on (for reviewers, works during the game)",
             "",
             "1: one extra life",
             "2: invincibility on / off (ghosts wander around)",
@@ -110,6 +142,19 @@ class Instructions(Module):
                 game_state: GameState,
                 screen: pygame.Surface
                 ) -> GameState:
+        """Handle the input and draw the screen.
+
+        Q, Esc and Enter go back to the menu. W / Up and S / Down and the mouse
+        wheel scroll the text. A click on "Back to menu" goes back to the menu.
+
+        Args:
+            events: The pygame events of this frame.
+            game_state: The shared GameState.
+            screen: The surface to draw on.
+
+        Returns:
+            The GameState. ``next_module`` is the menu if the player left.
+        """
         for event in events:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_q or\
@@ -140,6 +185,11 @@ class Instructions(Module):
         return game_state
 
     def _show_me(self, screen: pygame.Surface) -> None:
+        """Draw the background, the scrolled text and the back button.
+
+        Args:
+            screen: The surface to draw on.
+        """
         # self._prep_rules()
         screen.blit(self.background, (0, 0))
         screen.blit(self.image, dest=(0, self.scroll_pos))
