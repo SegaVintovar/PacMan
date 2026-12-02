@@ -266,8 +266,8 @@ class App():
                 else:
                     txt = " ".join(comp)
                     raise NameError(f"Wrong sprite name {txt}")
-            except NameError as err:
-                print("Something went wrong with loading the sprites: ", err)
-            except SpriteLoadingError as err:
-                print("failed loading in the sprites: ", err)
+            except (SpriteLoadingError, NameError) as err:
                 self.spriteErrors.append(err)
+                continue
+        if len(self.spriteErrors) > 0:
+            print([err for err in self.spriteErrors])

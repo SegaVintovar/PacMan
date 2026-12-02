@@ -86,4 +86,4 @@ We implemented modular structure of the pacman. Our main class is the App. It co
 ## Project Management
 
 <!-- Brief overview of how you managed the project + link to the dedicated project management directory. -->
-We started with maze creation and Pacman that respects Walls. We placed this into Game class. Later Valentyn made a structure of the project, worked through the game progression, while Bastiaan was buzy with ...
+We started with maze creation and Pacman that respects Walls. We placed this into Game class. Later Valentyn made a structure of the project, worked through the game progression, while Bastiaan was buzy with the movement of pacman, the ghosts' spawnpoints and their movements and the handling of each type of colission.

@@ -12,7 +12,7 @@ NEW_SIZE = (1400, 1200)
 DEST = (0, 0)
 
 
-SPEED: int = 3
+SPEED: int = 4
 SPEEDS: dict[str, float] = {
     "pacman": 2.6,
     "ghost": 2.9,
@@ -20,7 +20,7 @@ SPEEDS: dict[str, float] = {
     "ghost_eaten": 5.5
 }
 
-FPS = 60
+FPS = 180
 TILE = 64  # cell size
 
 SPRIE_SIZE = 44

@@ -50,7 +50,7 @@ progresses and keep it in the project management folder.
 - [x] Names of 1-2 characters no longer break the whole list
 - [x] Entries validated one by one (bad ones skipped, good ones kept)
 - [x] Name field cleared after saving / leaving the name screen
-- [ ] Store the file in a user-writable directory for the packaged build
+- [-] Store the file in a user-writable directory for the packaged build
 - [x] Manual test: save score, open scoreboard without restart; broken file; read-only dir
 
 ## Cheat mode
@@ -58,9 +58,9 @@ progresses and keep it in the project management folder.
 - [ ] Activation method (config flag or key) and mention on instructions screen
 - [x] Invincibility
 - [x] Skip level
-- [ ] Freeze ghosts
+- [-] Freeze ghosts
 - [x] Extra lives - key "1"
-- [ ] Speed boost
+- [-] Speed boost
 - [ ] Make ghosts edible (to test ghost eating quickly)
 
 ## Maze generator
