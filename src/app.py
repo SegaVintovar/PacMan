@@ -24,6 +24,7 @@ from .win_loose import WinLoose
 from typing import Any
 from pathlib import Path
 from .scale import canvass_dest
+from sys import exit
 
 
 class App():
@@ -157,7 +158,17 @@ class App():
         gs: GameState = self.state.process(evns, self.app_state, self.screen)
 
         if gs.reload:
-            self.game = Game(self.config, self.canvas_size, self.scale_factor)
+            try:
+                self.game = Game(
+                    self.config,
+                    self.canvas_size,
+                    self.scale_factor
+                    )
+            except Exception as e:
+                print(
+                    f"could not reload the game: {str(e)}. \
+                        Quitting the program")
+                exit(1)
             self.dict_modules[1] = self.game
             self.app_state = GameState(2, True)
             print("Game reloaded")
